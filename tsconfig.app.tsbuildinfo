@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/brand/dayflowlogo.tsx","./src/components/dashboard/dashboardui.tsx","./src/components/layout/appshell.tsx","./src/context/demoauthcontext.tsx","./src/data/mockdata.ts","./src/pages/homepage.tsx","./src/pages/loginpage.tsx","./src/pages/admin/adminpages.tsx","./src/pages/employee/employeepages.tsx"],"version":"5.9.3"}
