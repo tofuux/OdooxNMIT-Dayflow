@@ -1,0 +1,331 @@
+{
+  "auth": {
+    "userId": "USR-EMP-1025",
+    "name": "Meera Iyer",
+    "email": "meera.iyer@dayflow.com",
+    "password": "demo123",
+    "role": "employee",
+    "lastLoginAt": "2026-08-22T11:04:21.855Z"
+  },
+  "profile": {
+    "name": "Meera Iyer",
+    "initials": "MI",
+    "email": "meera.iyer@dayflow.com",
+    "phone": "+91 98765 43211",
+    "location": "Pune, India",
+    "dateOfBirth": "1999-04-26",
+    "avatarUrl": null,
+    "employment": {
+      "employeeId": "EMP-1025",
+      "department": "Engineering",
+      "role": "Frontend Engineer",
+      "status": "Active",
+      "manager": "Arjun Rao",
+      "joined": "2025-07-08",
+      "employmentType": "Full-time",
+      "workLocation": "Pune Hybrid"
+    },
+    "documents": [
+      {
+        "id": "DOC-1025-01",
+        "name": "Employment agreement",
+        "status": "Verified",
+        "updatedAt": "2025-07-08"
+      },
+      {
+        "id": "DOC-1025-02",
+        "name": "Identity verification",
+        "status": "Verified",
+        "updatedAt": "2025-07-04"
+      },
+      {
+        "id": "DOC-1025-03",
+        "name": "Tax declaration",
+        "status": "Pending",
+        "updatedAt": "2026-04-11"
+      }
+    ]
+  },
+  "dashboard": {
+    "leaveBalances": [
+      {
+        "type": "Paid Leave",
+        "remaining": 15,
+        "total": 20,
+        "used": 5,
+        "tone": "paid"
+      },
+      {
+        "type": "Sick Leave",
+        "remaining": 4,
+        "total": 8,
+        "used": 4,
+        "tone": "sick"
+      },
+      {
+        "type": "Unpaid Leave",
+        "remaining": 0,
+        "total": null,
+        "used": 1,
+        "tone": "unpaid"
+      }
+    ],
+    "week": [
+      {
+        "id": "ATT-1025-0818",
+        "date": "2026-08-18",
+        "day": "Mon",
+        "status": "Present",
+        "checkIn": "08:54",
+        "checkOut": "17:46",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1025-0819",
+        "date": "2026-08-19",
+        "day": "Tue",
+        "status": "Late",
+        "checkIn": "09:42",
+        "checkOut": "18:31",
+        "hours": "8h 09m"
+      },
+      {
+        "id": "ATT-1025-0820",
+        "date": "2026-08-20",
+        "day": "Wed",
+        "status": "Present",
+        "checkIn": "08:59",
+        "checkOut": "17:51",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1025-0821",
+        "date": "2026-08-21",
+        "day": "Thu",
+        "status": "Present",
+        "checkIn": "09:03",
+        "checkOut": "18:02",
+        "hours": "8h 19m"
+      },
+      {
+        "id": "ATT-1025-0822",
+        "date": "2026-08-22",
+        "day": "Fri",
+        "status": "On Leave",
+        "checkIn": null,
+        "checkOut": null,
+        "hours": "0h 00m"
+      }
+    ],
+    "activity": [
+      {
+        "id": "ACT-1025-01",
+        "title": "Sick leave request submitted",
+        "detail": "Yesterday · Sick leave",
+        "occurredAt": "2026-08-21T12:12:00.000Z",
+        "category": "leave"
+      },
+      {
+        "id": "ACT-1025-02",
+        "title": "Checked out at 06:02 PM",
+        "detail": "Yesterday · Attendance",
+        "occurredAt": "2026-08-21T12:32:00.000Z",
+        "category": "attendance"
+      },
+      {
+        "id": "ACT-1025-03",
+        "title": "Payslip available",
+        "detail": "Aug 01 · July payroll",
+        "occurredAt": "2026-08-01T04:30:00.000Z",
+        "category": "payroll"
+      },
+      {
+        "id": "ACT-1025-04",
+        "title": "Tax declaration needs review",
+        "detail": "Jul 30 · Documents",
+        "occurredAt": "2026-07-30T09:05:00.000Z",
+        "category": "profile"
+      }
+    ]
+  },
+  "attendance": {
+    "summary": {
+      "period": "August 2026",
+      "daysPresent": 17,
+      "workingDays": 20,
+      "averageHours": "8h 11m",
+      "attendanceRate": 90
+    },
+    "history": [
+      {
+        "id": "ATT-1025-0818",
+        "date": "2026-08-18",
+        "day": "Mon",
+        "status": "Present",
+        "checkIn": "08:54",
+        "checkOut": "17:46",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1025-0819",
+        "date": "2026-08-19",
+        "day": "Tue",
+        "status": "Late",
+        "checkIn": "09:42",
+        "checkOut": "18:31",
+        "hours": "8h 09m"
+      },
+      {
+        "id": "ATT-1025-0820",
+        "date": "2026-08-20",
+        "day": "Wed",
+        "status": "Present",
+        "checkIn": "08:59",
+        "checkOut": "17:51",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1025-0821",
+        "date": "2026-08-21",
+        "day": "Thu",
+        "status": "Present",
+        "checkIn": "09:03",
+        "checkOut": "18:02",
+        "hours": "8h 19m"
+      },
+      {
+        "id": "ATT-1025-0822",
+        "date": "2026-08-22",
+        "day": "Fri",
+        "status": "On Leave",
+        "checkIn": null,
+        "checkOut": null,
+        "hours": "0h 00m"
+      }
+    ],
+    "today": {
+      "date": "2026-08-22",
+      "checkedIn": false,
+      "checkedOut": false,
+      "checkInAt": null,
+      "checkOutAt": null,
+      "hours": "0h 00m",
+      "status": "On Leave"
+    }
+  },
+  "leave": {
+    "balances": [
+      {
+        "type": "Paid Leave",
+        "remaining": 15,
+        "total": 20,
+        "used": 5,
+        "tone": "paid"
+      },
+      {
+        "type": "Sick Leave",
+        "remaining": 4,
+        "total": 8,
+        "used": 4,
+        "tone": "sick"
+      },
+      {
+        "type": "Unpaid Leave",
+        "remaining": 0,
+        "total": null,
+        "used": 1,
+        "tone": "unpaid"
+      }
+    ],
+    "requests": [
+      {
+        "id": "LR-1025-004",
+        "employeeId": "EMP-1025",
+        "employee": "Meera Iyer",
+        "initials": "MI",
+        "type": "Sick Leave",
+        "startDate": "2026-08-22",
+        "endDate": "2026-08-22",
+        "dates": "Aug 22",
+        "duration": "1 day",
+        "reason": "Seasonal fever",
+        "submittedAt": "2026-08-21T12:12:00.000Z",
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "status": "Pending"
+      },
+      {
+        "id": "LR-1025-003",
+        "employeeId": "EMP-1025",
+        "employee": "Meera Iyer",
+        "initials": "MI",
+        "type": "Paid Leave",
+        "startDate": "2026-06-19",
+        "endDate": "2026-06-20",
+        "dates": "Jun 19–20",
+        "duration": "2 days",
+        "reason": "College reunion",
+        "submittedAt": "2026-06-08T05:40:00.000Z",
+        "reviewedAt": "2026-06-09T07:05:00.000Z",
+        "reviewedBy": "Aisha Khan",
+        "status": "Approved"
+      }
+    ]
+  },
+  "payroll": {
+    "details": {
+      "annualCtc": 980000,
+      "monthlyGross": 75500,
+      "totalDeductions": 6210,
+      "nextPayday": "2026-08-31",
+      "currency": "INR",
+      "bankAccountLast4": "7316",
+      "taxRegime": "Old"
+    },
+    "history": [
+      {
+        "id": "PAY-1025-2026-07",
+        "period": "July 2026",
+        "gross": 75500,
+        "deductions": 6210,
+        "net": 69290,
+        "currency": "INR",
+        "paidOn": "2026-07-31",
+        "status": "Paid"
+      },
+      {
+        "id": "PAY-1025-2026-06",
+        "period": "June 2026",
+        "gross": 75500,
+        "deductions": 6210,
+        "net": 69290,
+        "currency": "INR",
+        "paidOn": "2026-06-30",
+        "status": "Paid"
+      },
+      {
+        "id": "PAY-1025-2026-05",
+        "period": "May 2026",
+        "gross": 75500,
+        "deductions": 5980,
+        "net": 69520,
+        "currency": "INR",
+        "paidOn": "2026-05-29",
+        "status": "Paid"
+      }
+    ]
+  },
+  "settings": {
+    "notifications": {
+      "leaveRequestUpdates": true,
+      "payrollNotifications": true,
+      "attendanceReminders": false,
+      "companyAnnouncements": true
+    },
+    "security": {
+      "passwordUpdatedAt": "2026-07-09T14:20:00.000Z",
+      "twoFactorEnabled": true,
+      "activeSessions": 2
+    }
+  }
+}

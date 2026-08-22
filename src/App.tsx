@@ -19,33 +19,43 @@ import {
   AdminReports,
   AdminSettings,
 } from "./pages/admin/AdminPages";
+import { useDemoAuth, type DemoRole } from "./context/DemoAuthContext";
 
-function EmployeeRoute({ children }: { children: React.ReactNode }) {
-  return <AppShell role="employee">{children}</AppShell>;
+function ProtectedRoute({ role, children }: { role: Exclude<DemoRole, null>; children: React.ReactNode }) {
+  const auth = useDemoAuth();
+  if (auth.loading) return <main className="app-loading">Loading Dayflow…</main>;
+  if (!auth.user) return <Navigate to="/login" replace />;
+  if (auth.role !== role) {
+    return <Navigate to={auth.role === "hr" ? "/admin/dashboard" : "/employee/dashboard"} replace />;
+  }
+  return <AppShell role={role}>{children}</AppShell>;
 }
 
-function AdminRoute({ children }: { children: React.ReactNode }) {
-  return <AppShell role="hr">{children}</AppShell>;
+function LoginRoute() {
+  const auth = useDemoAuth();
+  if (auth.loading) return <main className="app-loading">Loading Dayflow…</main>;
+  if (auth.user) return <Navigate to={auth.role === "hr" ? "/admin/dashboard" : "/employee/dashboard"} replace />;
+  return <LoginPage />;
 }
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/employee/dashboard" element={<EmployeeRoute><EmployeeDashboard /></EmployeeRoute>} />
-      <Route path="/employee/profile" element={<EmployeeRoute><EmployeeProfile /></EmployeeRoute>} />
-      <Route path="/employee/attendance" element={<EmployeeRoute><EmployeeAttendance /></EmployeeRoute>} />
-      <Route path="/employee/leave" element={<EmployeeRoute><EmployeeLeave /></EmployeeRoute>} />
-      <Route path="/employee/payroll" element={<EmployeeRoute><EmployeePayroll /></EmployeeRoute>} />
-      <Route path="/employee/settings" element={<EmployeeRoute><EmployeeSettings /></EmployeeRoute>} />
-      <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-      <Route path="/admin/employees" element={<AdminRoute><AdminEmployees /></AdminRoute>} />
-      <Route path="/admin/attendance" element={<AdminRoute><AdminAttendance /></AdminRoute>} />
-      <Route path="/admin/leave" element={<AdminRoute><AdminLeave /></AdminRoute>} />
-      <Route path="/admin/payroll" element={<AdminRoute><AdminPayroll /></AdminRoute>} />
-      <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
-      <Route path="/admin/settings" element={<AdminRoute><AdminSettings /></AdminRoute>} />
+      <Route path="/login" element={<LoginRoute />} />
+      <Route path="/employee/dashboard" element={<ProtectedRoute role="employee"><EmployeeDashboard /></ProtectedRoute>} />
+      <Route path="/employee/profile" element={<ProtectedRoute role="employee"><EmployeeProfile /></ProtectedRoute>} />
+      <Route path="/employee/attendance" element={<ProtectedRoute role="employee"><EmployeeAttendance /></ProtectedRoute>} />
+      <Route path="/employee/leave" element={<ProtectedRoute role="employee"><EmployeeLeave /></ProtectedRoute>} />
+      <Route path="/employee/payroll" element={<ProtectedRoute role="employee"><EmployeePayroll /></ProtectedRoute>} />
+      <Route path="/employee/settings" element={<ProtectedRoute role="employee"><EmployeeSettings /></ProtectedRoute>} />
+      <Route path="/admin/dashboard" element={<ProtectedRoute role="hr"><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/admin/employees" element={<ProtectedRoute role="hr"><AdminEmployees /></ProtectedRoute>} />
+      <Route path="/admin/attendance" element={<ProtectedRoute role="hr"><AdminAttendance /></ProtectedRoute>} />
+      <Route path="/admin/leave" element={<ProtectedRoute role="hr"><AdminLeave /></ProtectedRoute>} />
+      <Route path="/admin/payroll" element={<ProtectedRoute role="hr"><AdminPayroll /></ProtectedRoute>} />
+      <Route path="/admin/reports" element={<ProtectedRoute role="hr"><AdminReports /></ProtectedRoute>} />
+      <Route path="/admin/settings" element={<ProtectedRoute role="hr"><AdminSettings /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

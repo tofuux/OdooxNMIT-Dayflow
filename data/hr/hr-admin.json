@@ -1,0 +1,345 @@
+{
+  "auth": {
+    "userId": "USR-ADM-008",
+    "name": "Aisha Khan",
+    "email": "aisha.khan@dayflow.com",
+    "password": "admin123",
+    "role": "hr",
+    "lastLoginAt": "2026-08-22T11:09:04.330Z"
+  },
+  "organization": {
+    "name": "Dayflow Technologies",
+    "legalName": "Dayflow Technologies Pvt. Ltd.",
+    "url": "dayflow.dayflow.app",
+    "timezone": "Asia/Kolkata (IST)",
+    "workWeek": "Monday–Friday",
+    "country": "India",
+    "currency": "INR",
+    "employeeCount": 248
+  },
+  "period": {
+    "monthIndex": 7,
+    "year": 2026,
+    "label": "August 2026"
+  },
+  "dashboard": {
+    "metrics": [
+      {
+        "key": "totalEmployees",
+        "label": "Total Employees",
+        "value": 248,
+        "detail": "6 joined this month"
+      },
+      {
+        "key": "presentToday",
+        "label": "Present Today",
+        "value": 219,
+        "detail": "88.3% attendance"
+      },
+      {
+        "key": "onLeave",
+        "label": "On Leave",
+        "value": 17,
+        "detail": "6.8% of workforce"
+      },
+      {
+        "key": "pendingApprovals",
+        "label": "Pending Approvals",
+        "value": 8,
+        "detail": "Needs your attention"
+      }
+    ],
+    "weeklyChart": [
+      {
+        "day": "Mon",
+        "present": 224,
+        "absent": 8,
+        "leave": 16
+      },
+      {
+        "day": "Tue",
+        "present": 228,
+        "absent": 7,
+        "leave": 13
+      },
+      {
+        "day": "Wed",
+        "present": 217,
+        "absent": 12,
+        "leave": 19
+      },
+      {
+        "day": "Thu",
+        "present": 225,
+        "absent": 9,
+        "leave": 14
+      },
+      {
+        "day": "Fri",
+        "present": 219,
+        "absent": 12,
+        "leave": 17
+      }
+    ],
+    "activity": [
+      {
+        "id": "HR-ACT-01",
+        "title": "New employee added",
+        "detail": "Sara Ali · Engineering · 18 min ago",
+        "occurredAt": "2026-08-22T09:12:00.000Z",
+        "category": "employee"
+      },
+      {
+        "id": "HR-ACT-02",
+        "title": "Leave request approved",
+        "detail": "Dev Malhotra · 1 hour ago",
+        "occurredAt": "2026-08-22T08:30:00.000Z",
+        "category": "leave"
+      },
+      {
+        "id": "HR-ACT-03",
+        "title": "Salary updated",
+        "detail": "EMP-0928 · 3 hours ago",
+        "occurredAt": "2026-08-22T06:30:00.000Z",
+        "category": "payroll"
+      },
+      {
+        "id": "HR-ACT-04",
+        "title": "Attendance record modified",
+        "detail": "Rina Bose · Yesterday",
+        "occurredAt": "2026-08-21T11:15:00.000Z",
+        "category": "attendance"
+      }
+    ]
+  },
+  "attendance": {
+    "summary": {
+      "date": "2026-08-22",
+      "present": 219,
+      "late": 11,
+      "absent": 12,
+      "onLeave": 17,
+      "attendanceRate": 88.3
+    },
+    "employees": [
+      {
+        "employeeId": "EMP-1024",
+        "name": "Rahil Masood",
+        "department": "Product Design",
+        "checkIn": "09:14",
+        "checkOut": null,
+        "hours": "4h 21m",
+        "status": "Present"
+      },
+      {
+        "employeeId": "EMP-1025",
+        "name": "Meera Iyer",
+        "department": "Engineering",
+        "checkIn": null,
+        "checkOut": null,
+        "hours": "0h 00m",
+        "status": "On Leave"
+      },
+      {
+        "employeeId": "EMP-1026",
+        "name": "Arjun Patel",
+        "department": "Sales",
+        "checkIn": "09:37",
+        "checkOut": null,
+        "hours": "3h 58m",
+        "status": "Late"
+      },
+      {
+        "employeeId": "EMP-1027",
+        "name": "Zoya Rahman",
+        "department": "Operations",
+        "checkIn": "08:56",
+        "checkOut": null,
+        "hours": "4h 39m",
+        "status": "Present"
+      },
+      {
+        "employeeId": "EMP-1028",
+        "name": "Dev Malhotra",
+        "department": "Finance",
+        "checkIn": "09:02",
+        "checkOut": null,
+        "hours": "4h 33m",
+        "status": "Present"
+      }
+    ]
+  },
+  "leave": {
+    "summary": {
+      "pending": 8,
+      "approvedThisMonth": 31,
+      "approvedDaysThisMonth": 64,
+      "onLeaveToday": 17,
+      "departmentsCovered": 8
+    }
+  },
+  "payroll": {
+    "current": {
+      "period": "August 2026",
+      "status": "Review in progress",
+      "employeeCount": 248,
+      "completionPercent": 82,
+      "recordsToReview": 12,
+      "scheduledFor": "2026-08-31",
+      "gross": 21400000,
+      "deductions": 1870000,
+      "net": 19530000,
+      "currency": "INR"
+    },
+    "history": [
+      {
+        "id": "PAYROLL-2026-07",
+        "period": "July 2026",
+        "employeeCount": 248,
+        "gross": 20800000,
+        "net": 19100000,
+        "currency": "INR",
+        "status": "Completed",
+        "completedAt": "2026-07-31"
+      },
+      {
+        "id": "PAYROLL-2026-06",
+        "period": "June 2026",
+        "employeeCount": 246,
+        "gross": 20500000,
+        "net": 18800000,
+        "currency": "INR",
+        "status": "Completed",
+        "completedAt": "2026-06-30"
+      },
+      {
+        "id": "PAYROLL-2026-05",
+        "period": "May 2026",
+        "employeeCount": 243,
+        "gross": 20200000,
+        "net": 18500000,
+        "currency": "INR",
+        "status": "Completed",
+        "completedAt": "2026-05-29"
+      }
+    ]
+  },
+  "reports": {
+    "catalog": [
+      {
+        "id": "RPT-WORKFORCE",
+        "title": "Workforce overview",
+        "description": "Headcount, growth, and department trends"
+      },
+      {
+        "id": "RPT-ATTENDANCE",
+        "title": "Attendance summary",
+        "description": "Presence, absence, and work-hour patterns"
+      },
+      {
+        "id": "RPT-PAYROLL",
+        "title": "Payroll cost report",
+        "description": "Compensation and deduction analysis"
+      },
+      {
+        "id": "RPT-LEAVE",
+        "title": "Leave utilization",
+        "description": "Balances, requests, and team availability"
+      }
+    ],
+    "recentlyGenerated": [
+      {
+        "id": "GEN-2026-08-03",
+        "title": "July attendance summary",
+        "period": "Jul 01–31",
+        "generatedBy": "Aisha Khan",
+        "createdAt": "2026-08-03",
+        "format": "csv"
+      },
+      {
+        "id": "GEN-2026-07-05",
+        "title": "Q2 workforce overview",
+        "period": "Apr–Jun 2026",
+        "generatedBy": "Aisha Khan",
+        "createdAt": "2026-07-05",
+        "format": "pdf"
+      }
+    ],
+    "scheduleOptions": {
+      "frequencies": [
+        "Weekly",
+        "Monthly",
+        "Quarterly"
+      ],
+      "recipients": [
+        "HR Administrators",
+        "Payroll Managers",
+        "Department Heads"
+      ],
+      "defaultFrequency": "Monthly",
+      "defaultRecipient": "HR Administrators",
+      "nextDeliveryAt": "2026-09-01T03:30:00.000Z"
+    }
+  },
+  "accessGroups": [
+    {
+      "id": "ACCESS-HR",
+      "name": "HR Administrators",
+      "description": "Full people-operations workspace access",
+      "members": [
+        {
+          "userId": "USR-ADM-008",
+          "name": "Aisha Khan"
+        },
+        {
+          "userId": "USR-HR-014",
+          "name": "Noor Siddiqui"
+        },
+        {
+          "userId": "USR-HR-019",
+          "name": "Zoya Rahman"
+        }
+      ],
+      "permissions": [
+        "employees:write",
+        "attendance:write",
+        "leave:approve",
+        "reports:read",
+        "settings:write"
+      ]
+    },
+    {
+      "id": "ACCESS-PAYROLL",
+      "name": "Payroll Managers",
+      "description": "Prepare, review, and complete payroll",
+      "members": [
+        {
+          "userId": "USR-ADM-008",
+          "name": "Aisha Khan"
+        },
+        {
+          "userId": "USR-EMP-1028",
+          "name": "Dev Malhotra"
+        }
+      ],
+      "permissions": [
+        "payroll:write",
+        "payroll:approve",
+        "reports:payroll"
+      ]
+    }
+  ],
+  "settings": {
+    "workspace": {
+      "locale": "en-IN",
+      "dateFormat": "DD MMM YYYY",
+      "fiscalYearStartsIn": "April"
+    },
+    "notifications": {
+      "leaveRequests": true,
+      "attendanceExceptions": true,
+      "payrollReview": true,
+      "scheduledReports": false
+    }
+  }
+}

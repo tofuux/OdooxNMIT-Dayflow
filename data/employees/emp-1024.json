@@ -1,0 +1,338 @@
+{
+  "auth": {
+    "userId": "USR-EMP-1024",
+    "name": "Rahil Masood",
+    "email": "rahil.masood@dayflow.com",
+    "role": "employee",
+    "lastLoginAt": "2026-08-22T11:07:44.950Z",
+    "password": "demo123"
+  },
+  "profile": {
+    "name": "Rahil Masood",
+    "initials": "RM",
+    "email": "rahil.masood@dayflow.com",
+    "phone": "+91 98765 43210",
+    "location": "Bengaluru, India",
+    "dateOfBirth": "1997-11-12",
+    "avatarUrl": null,
+    "employment": {
+      "employeeId": "EMP-1024",
+      "department": "Product Design",
+      "role": "Senior Product Designer",
+      "status": "Active",
+      "manager": "Noor Siddiqui",
+      "joined": "2024-03-18",
+      "employmentType": "Full-time",
+      "workLocation": "Bengaluru Office"
+    },
+    "documents": [
+      {
+        "id": "DOC-1024-01",
+        "name": "Employment agreement",
+        "status": "Verified",
+        "updatedAt": "2024-03-18"
+      },
+      {
+        "id": "DOC-1024-02",
+        "name": "Identity verification",
+        "status": "Verified",
+        "updatedAt": "2024-03-15"
+      },
+      {
+        "id": "DOC-1024-03",
+        "name": "Tax declaration",
+        "status": "Verified",
+        "updatedAt": "2026-04-08"
+      }
+    ]
+  },
+  "dashboard": {
+    "leaveBalances": [
+      {
+        "type": "Paid Leave",
+        "remaining": 12,
+        "total": 20,
+        "used": 8,
+        "tone": "paid"
+      },
+      {
+        "type": "Sick Leave",
+        "remaining": 6,
+        "total": 8,
+        "used": 2,
+        "tone": "sick"
+      },
+      {
+        "type": "Unpaid Leave",
+        "remaining": 0,
+        "total": null,
+        "used": 0,
+        "tone": "unpaid"
+      }
+    ],
+    "week": [
+      {
+        "id": "ATT-1024-0818",
+        "date": "2026-08-18",
+        "day": "Mon",
+        "status": "Present",
+        "checkIn": "09:12",
+        "checkOut": "18:04",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1024-0819",
+        "date": "2026-08-19",
+        "day": "Tue",
+        "status": "Present",
+        "checkIn": "09:08",
+        "checkOut": "17:52",
+        "hours": "8h 04m"
+      },
+      {
+        "id": "ATT-1024-0820",
+        "date": "2026-08-20",
+        "day": "Wed",
+        "status": "Half-day",
+        "checkIn": "09:20",
+        "checkOut": "14:18",
+        "hours": "4h 18m"
+      },
+      {
+        "id": "ATT-1024-0821",
+        "date": "2026-08-21",
+        "day": "Thu",
+        "status": "Present",
+        "checkIn": "09:06",
+        "checkOut": "17:53",
+        "hours": "8h 07m"
+      },
+      {
+        "id": "ATT-1024-0822",
+        "date": "2026-08-22",
+        "day": "Fri",
+        "status": "Present",
+        "checkIn": "09:14",
+        "checkOut": "04:38 PM",
+        "hours": "7h 24m"
+      }
+    ],
+    "activity": [
+      {
+        "id": "ACT-1787396880736",
+        "title": "Checked out at 04:38 PM",
+        "detail": "Today · Attendance",
+        "occurredAt": "2026-08-22T11:08:00.735Z",
+        "category": "attendance"
+      },
+      {
+        "id": "ACT-1024-01",
+        "title": "Checked in at 09:14 AM",
+        "detail": "Today � Attendance",
+        "occurredAt": "2026-08-22T03:44:00.000Z",
+        "category": "attendance"
+      },
+      {
+        "id": "ACT-1024-02",
+        "title": "Leave request approved",
+        "detail": "Yesterday � Paid leave",
+        "occurredAt": "2026-08-21T11:15:00.000Z",
+        "category": "leave"
+      },
+      {
+        "id": "ACT-1024-03",
+        "title": "Payslip available",
+        "detail": "Aug 01 � July payroll",
+        "occurredAt": "2026-08-01T04:30:00.000Z",
+        "category": "payroll"
+      },
+      {
+        "id": "ACT-1024-04",
+        "title": "Profile updated",
+        "detail": "Jul 28 � Personal details",
+        "occurredAt": "2026-07-28T08:10:00.000Z",
+        "category": "profile"
+      }
+    ]
+  },
+  "attendance": {
+    "summary": {
+      "period": "August 2026",
+      "daysPresent": 18,
+      "workingDays": 20,
+      "averageHours": "8h 04m",
+      "attendanceRate": 95
+    },
+    "history": [
+      {
+        "id": "ATT-1024-0818",
+        "date": "2026-08-18",
+        "day": "Mon",
+        "status": "Present",
+        "checkIn": "09:12",
+        "checkOut": "18:04",
+        "hours": "8h 12m"
+      },
+      {
+        "id": "ATT-1024-0819",
+        "date": "2026-08-19",
+        "day": "Tue",
+        "status": "Present",
+        "checkIn": "09:08",
+        "checkOut": "17:52",
+        "hours": "8h 04m"
+      },
+      {
+        "id": "ATT-1024-0820",
+        "date": "2026-08-20",
+        "day": "Wed",
+        "status": "Half-day",
+        "checkIn": "09:20",
+        "checkOut": "14:18",
+        "hours": "4h 18m"
+      },
+      {
+        "id": "ATT-1024-0821",
+        "date": "2026-08-21",
+        "day": "Thu",
+        "status": "Present",
+        "checkIn": "09:06",
+        "checkOut": "17:53",
+        "hours": "8h 07m"
+      },
+      {
+        "id": "ATT-1024-0822",
+        "date": "2026-08-22",
+        "day": "Fri",
+        "status": "Present",
+        "checkIn": "09:14",
+        "checkOut": "04:38 PM",
+        "hours": "7h 24m"
+      }
+    ],
+    "today": {
+      "date": "2026-08-22",
+      "checkedIn": true,
+      "checkedOut": true,
+      "checkInAt": "2026-08-22T03:44:00.000Z",
+      "checkOutAt": "2026-08-22T11:08:00.735Z",
+      "hours": "7h 24m",
+      "status": "Present"
+    }
+  },
+  "leave": {
+    "balances": [
+      {
+        "type": "Paid Leave",
+        "remaining": 12,
+        "total": 20,
+        "used": 8,
+        "tone": "paid"
+      },
+      {
+        "type": "Sick Leave",
+        "remaining": 6,
+        "total": 8,
+        "used": 2,
+        "tone": "sick"
+      },
+      {
+        "type": "Unpaid Leave",
+        "remaining": 0,
+        "total": null,
+        "used": 0,
+        "tone": "unpaid"
+      }
+    ],
+    "requests": [
+      {
+        "id": "LR-1024-003",
+        "employeeId": "EMP-1024",
+        "employee": "Rahil Masood",
+        "initials": "RM",
+        "type": "Paid Leave",
+        "startDate": "2026-08-25",
+        "endDate": "2026-08-26",
+        "dates": "Aug 25-26",
+        "duration": "2 days",
+        "reason": "Family commitment",
+        "submittedAt": "2026-08-20T08:35:00.000Z",
+        "reviewedAt": null,
+        "reviewedBy": null,
+        "status": "Pending"
+      },
+      {
+        "id": "LR-1024-002",
+        "employeeId": "EMP-1024",
+        "employee": "Rahil Masood",
+        "initials": "RM",
+        "type": "Paid Leave",
+        "startDate": "2026-07-14",
+        "endDate": "2026-07-15",
+        "dates": "Jul 14-15",
+        "duration": "2 days",
+        "reason": "Personal work",
+        "submittedAt": "2026-07-06T07:20:00.000Z",
+        "reviewedAt": "2026-07-07T06:45:00.000Z",
+        "reviewedBy": "Aisha Khan",
+        "status": "Approved"
+      }
+    ]
+  },
+  "payroll": {
+    "details": {
+      "annualCtc": 1260000,
+      "monthlyGross": 96500,
+      "totalDeductions": 8420,
+      "nextPayday": "2026-08-31",
+      "currency": "INR",
+      "bankAccountLast4": "4821",
+      "taxRegime": "New"
+    },
+    "history": [
+      {
+        "id": "PAY-1024-2026-07",
+        "period": "July 2026",
+        "gross": 96500,
+        "deductions": 8420,
+        "net": 88080,
+        "currency": "INR",
+        "paidOn": "2026-07-31",
+        "status": "Paid"
+      },
+      {
+        "id": "PAY-1024-2026-06",
+        "period": "June 2026",
+        "gross": 96500,
+        "deductions": 8420,
+        "net": 88080,
+        "currency": "INR",
+        "paidOn": "2026-06-30",
+        "status": "Paid"
+      },
+      {
+        "id": "PAY-1024-2026-05",
+        "period": "May 2026",
+        "gross": 96500,
+        "deductions": 8120,
+        "net": 88380,
+        "currency": "INR",
+        "paidOn": "2026-05-29",
+        "status": "Paid"
+      }
+    ]
+  },
+  "settings": {
+    "notifications": {
+      "leaveRequestUpdates": true,
+      "payrollNotifications": true,
+      "attendanceReminders": true,
+      "companyAnnouncements": false
+    },
+    "security": {
+      "passwordUpdatedAt": "2026-05-20T10:00:00.000Z",
+      "twoFactorEnabled": false,
+      "activeSessions": 1
+    }
+  }
+}

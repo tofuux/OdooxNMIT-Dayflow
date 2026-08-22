@@ -11,21 +11,27 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState<"forgot" | "signup" | null>(null);
   const navigate = useNavigate();
-  const { selectRole } = useDemoAuth();
+  const { login } = useDemoAuth();
   const isEmployee = selectedRole === "employee";
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (!email.includes("@")) nextErrors.email = "Enter a valid work email.";
     if (password.length < 4) nextErrors.password = "Enter your password.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    // Temporary demo authentication. Replace with real auth later.
-    selectRole(selectedRole);
+    setSubmitting(true);
+    const authenticated = await login(email, password, selectedRole);
+    setSubmitting(false);
+    if (!authenticated) {
+      setErrors({ auth: `Email or password does not match a ${isEmployee ? "employee" : "HR"} account.` });
+      return;
+    }
     navigate(isEmployee ? "/employee/dashboard" : "/admin/dashboard");
   };
 
@@ -101,9 +107,13 @@ export function LoginPage() {
                   <button type="button" onClick={() => setHelp("forgot")}>Forgot password?</button>
                 </div>
                 <motion.button className="primary-button login-submit" type="submit" whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
-                  {isEmployee ? "Sign In" : "Sign In as HR"} <ArrowRight size={18} />
+                  {submitting ? "Signing in..." : isEmployee ? "Sign In" : "Sign In as HR"} <ArrowRight size={18} />
                 </motion.button>
+                {errors.auth && <small className="field-error">{errors.auth}</small>}
               </form>
+              <p className="signup-copy">
+                Demo: {isEmployee ? "rahil.masood@dayflow.com / demo123" : "aisha.khan@dayflow.com / admin123"}
+              </p>
               {isEmployee && <p className="signup-copy">Don't have an account? <button type="button" onClick={() => setHelp("signup")}>Sign up</button></p>}
             </motion.div>
           </AnimatePresence>
@@ -113,11 +123,11 @@ export function LoginPage() {
       <Modal
         open={Boolean(help)}
         title={help === "signup" ? "Create an account" : "Reset password"}
-        description="This preview uses role-based workspace access. Account recovery is not connected."
+        description="Demo accounts are stored in local JSON files. Account recovery is not connected."
         onClose={() => setHelp(null)}
         footer={<button type="button" className="secondary-button" onClick={() => setHelp(null)}>Back to sign in</button>}
       >
-        <p className="modal-copy">Choose Employee Login or HR Login, then sign in to explore the workspace.</p>
+        <p className="modal-copy">Ask HR to add an employee account, then use the saved email and password to sign in.</p>
       </Modal>
     </main>
   );

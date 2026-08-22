@@ -16,14 +16,13 @@ import {
 } from "lucide-react";
 import { DataTable, EmptyState, Metric, PageHeading, Panel, StatusBadge } from "../../components/dashboard/DashboardUI";
 import { Modal } from "../../components/ui/Modal";
-import { employeeIdentity, payrollHistory, weekAttendance } from "../../data/mockData";
 import { downloadText } from "../../lib/download";
 import { useWorkspaceSession } from "../../context/WorkspaceSessionContext";
 
 export { EmployeeDashboard } from "./EmployeeDashboard";
 
 export function EmployeeProfile() {
-  const { profile, updateProfile } = useWorkspaceSession();
+  const { employeeDocument, loading, profile, updateProfile } = useWorkspaceSession();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -45,40 +44,46 @@ export function EmployeeProfile() {
     setEditing(false);
   };
 
+  if (loading) return <main className="app-loading">Loading your profile…</main>;
+  if (!employeeDocument) return <EmptyState title="Profile unavailable" description="Employee profile data could not be loaded." icon={<UserRound size={24} />} />;
+
+  const employeeProfile = employeeDocument.profile;
+
   return (
     <>
       <PageHeading title="My Profile" description="Manage your personal and employment information." action={<button className="secondary-button" onClick={openEdit}>Edit profile</button>} />
       <div className="profile-grid">
         <Panel className="profile-card">
-          <div className="profile-avatar">RM</div>
-          <h2>{employeeIdentity.name}</h2><p>Senior Product Designer</p>
-          <StatusBadge status="Active" />
+          <div className="profile-avatar">{employeeProfile.initials}</div>
+          <h2>{employeeProfile.name}</h2><p>{employeeProfile.employment.role}</p>
+          <StatusBadge status={employeeProfile.employment.status} />
           <div className="profile-contact">
-            <span><Mail size={17} />{profile.email}</span>
-            <span><Phone size={17} />{profile.phone}</span>
-            <span><MapPin size={17} />{profile.location}</span>
+            <span><Mail size={17} />{employeeProfile.email}</span>
+            <span><Phone size={17} />{employeeProfile.phone}</span>
+            <span><MapPin size={17} />{employeeProfile.location}</span>
           </div>
         </Panel>
         <Panel title="Employment details" className="profile-details">
           <div className="details-grid">
-            <Detail label="Employee ID" value={employeeIdentity.id} />
-            <Detail label="Department" value={employeeIdentity.department} />
-            <Detail label="Manager" value={employeeIdentity.manager} />
-            <Detail label="Joining date" value={employeeIdentity.joined} />
-            <Detail label="Employment type" value="Full-time" />
-            <Detail label="Work location" value="Bengaluru Office" />
+            <Detail label="Employee ID" value={employeeProfile.employment.employeeId} />
+            <Detail label="Department" value={employeeProfile.employment.department} />
+            <Detail label="Manager" value={employeeProfile.employment.manager} />
+            <Detail label="Joining date" value={employeeProfile.employment.joined} />
+            <Detail label="Employment type" value={employeeProfile.employment.employmentType} />
+            <Detail label="Work location" value={employeeProfile.employment.workLocation} />
+            <Detail label="Date of birth" value={employeeProfile.dateOfBirth} />
           </div>
         </Panel>
         <Panel title="Documents" subtitle="Your verified employment documents" className="profile-details">
           <div className="document-list">
-            {["Employment agreement", "Identity verification", "Tax declaration"].map((name) => <div key={name}><FileText size={19} /><span><strong>{name}</strong><small>Verified</small></span><BadgeCheck size={18} /></div>)}
+            {employeeProfile.documents.map((document) => <div key={document.id}><FileText size={19} /><span><strong>{document.name}</strong><small>{document.status}</small></span><BadgeCheck size={18} /></div>)}
           </div>
         </Panel>
       </div>
       <Modal
         open={editing}
         title="Edit profile"
-        description="Changes stay in this workspace session and are not saved to a database."
+        description="Changes are saved directly to your employee JSON file."
         onClose={() => setEditing(false)}
         footer={
           <>
@@ -108,8 +113,12 @@ export function EmployeeProfile() {
 }
 
 export function EmployeeAttendance() {
-  const { checkedIn, checkedOut, checkIn, checkOut, periodLabel } = useWorkspaceSession();
-  const month = periodLabel.split(" ")[0].slice(0, 3);
+  const { checkedIn, checkedOut, checkIn, checkOut, employeeDocument, loading } = useWorkspaceSession();
+
+  if (loading) return <main className="app-loading">Loading attendance…</main>;
+  if (!employeeDocument) return <EmptyState title="Attendance unavailable" description="Attendance data could not be loaded." icon={<Clock3 size={24} />} />;
+
+  const { summary, history, today } = employeeDocument.attendance;
 
   return (
     <>
@@ -122,10 +131,10 @@ export function EmployeeAttendance() {
             : <button className="primary-button" onClick={checkOut} disabled={checkedOut}><Clock3 size={17} /> {checkedOut ? "Checked Out" : "Check Out"}</button>
         }
       />
-      <div className="metric-grid three"><Metric label="Days present" value="18" detail="of 20 working days" icon={<Check size={18} />} /><Metric label="Average hours" value="8h 04m" detail="+12m from last month" icon={<Clock3 size={18} />} /><Metric label="Attendance rate" value="95%" detail="Excellent standing" icon={<BadgeCheck size={18} />} /></div>
-      <Panel title={`${periodLabel.split(" ")[0]} attendance`} subtitle="Your daily attendance record">
+      <div className="metric-grid three"><Metric label="Days present" value={String(summary.daysPresent)} detail={`of ${summary.workingDays} working days`} icon={<Check size={18} />} /><Metric label="Average hours" value={summary.averageHours} detail={`Today: ${today.hours}`} icon={<Clock3 size={18} />} /><Metric label="Attendance rate" value={`${summary.attendanceRate}%`} detail={today.status} icon={<BadgeCheck size={18} />} /></div>
+      <Panel title={`${summary.period.split(" ")[0]} attendance`} subtitle="Your daily attendance record">
         <DataTable headers={["Date", "Status", "Check in", "Check out", "Hours"]}>
-          {weekAttendance.map((item) => <tr key={item.date}><td>{month} {item.date}, 2026</td><td><StatusBadge status={item.status} /></td><td>09:{item.date} AM</td><td>{item.day === "Fri" ? "—" : "06:02 PM"}</td><td><strong>{item.hours}</strong></td></tr>)}
+          {history.map((item) => <tr key={item.id}><td>{formatDate(item.date)}</td><td><StatusBadge status={item.status} /></td><td>{item.checkIn ?? "—"}</td><td>{item.checkOut ?? "—"}</td><td><strong>{item.hours}</strong></td></tr>)}
         </DataTable>
       </Panel>
     </>
@@ -133,17 +142,12 @@ export function EmployeeAttendance() {
 }
 
 export function EmployeeLeave() {
-  const { leaveRequests, addLeaveRequest } = useWorkspaceSession();
+  const { employeeDocument, loading, addLeaveRequest } = useWorkspaceSession();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState("Paid Leave");
   const [dates, setDates] = useState("");
   const [duration, setDuration] = useState("1 day");
   const [error, setError] = useState("");
-  const mine = [
-    { employee: employeeIdentity.name, initials: employeeIdentity.initials, type: "Sick Leave", dates: "Jul 14, 2026", duration: "1 day", status: "Approved" },
-    { employee: employeeIdentity.name, initials: employeeIdentity.initials, type: "Paid Leave", dates: "Sep 18–22, 2026", duration: "3 days", status: "Pending" },
-    ...leaveRequests.filter((request) => request.employee === employeeIdentity.name),
-  ];
 
   const submit = () => {
     if (!dates.trim()) {
@@ -156,14 +160,26 @@ export function EmployeeLeave() {
     setOpen(false);
   };
 
+  if (loading) return <main className="app-loading">Loading leave data…</main>;
+  if (!employeeDocument) return <EmptyState title="Leave data unavailable" description="Leave balances and requests could not be loaded." icon={<CalendarPlus size={24} />} />;
+
   return (
     <>
       <PageHeading title="Leave & Time Off" description="Plan time away and track your requests." action={<button className="primary-button" onClick={() => setOpen(true)}><CalendarPlus size={17} /> New request</button>} />
-      <div className="metric-grid three"><Metric label="Paid leave" value="12 days" detail="8 days used this year" /><Metric label="Sick leave" value="6 days" detail="2 days used this year" /><Metric label="Unpaid leave" value="0 days" detail="No allowance limit" /></div>
+      <div className="metric-grid three">
+        {employeeDocument.leave.balances.map((balance) => (
+          <Metric
+            key={balance.type}
+            label={balance.type}
+            value={`${balance.remaining} days`}
+            detail={balance.total === null ? `${balance.used} days used · No allowance limit` : `${balance.used} of ${balance.total} days used`}
+          />
+        ))}
+      </div>
       <Panel title="Leave requests" subtitle="Recent and upcoming requests">
         <DataTable headers={["Leave type", "Dates", "Duration", "Status"]}>
-          {mine.map((request) => (
-            <tr key={`${request.type}-${request.dates}`}>
+          {employeeDocument.leave.requests.map((request) => (
+            <tr key={request.id}>
               <td>{request.type}</td>
               <td>{request.dates}</td>
               <td>{request.duration}</td>
@@ -175,7 +191,7 @@ export function EmployeeLeave() {
       <Modal
         open={open}
         title="New leave request"
-        description="This request stays in your current workspace session."
+        description="This request is saved to your employee JSON file for HR review."
         onClose={() => setOpen(false)}
         footer={
           <>
@@ -212,31 +228,38 @@ export function EmployeeLeave() {
 }
 
 export function EmployeePayroll() {
-  const { notify } = useWorkspaceSession();
+  const { employeeDocument, loading, notify } = useWorkspaceSession();
 
-  const downloadPayslip = (month: string, gross: string, deductions: string, net: string) => {
-    downloadText(`${month.replace(" ", "-").toLowerCase()}-payslip.txt`, `${month}\nGross: ${gross}\nDeductions: ${deductions}\nNet: ${net}`);
-    notify(`${month} payslip downloaded.`);
+  const downloadPayslip = (period: string, gross: number, deductions: number, net: number) => {
+    downloadText(`${period.replace(" ", "-").toLowerCase()}-payslip.txt`, `${period}\nGross: ${formatInr(gross)}\nDeductions: ${formatInr(deductions)}\nNet: ${formatInr(net)}`);
+    notify(`${period} payslip downloaded.`);
   };
+
+  if (loading) return <main className="app-loading">Loading payroll…</main>;
+  if (!employeeDocument) return <EmptyState title="Payroll unavailable" description="Payroll data could not be loaded." icon={<Banknote size={24} />} />;
+
+  const { details, history } = employeeDocument.payroll;
+  const latestPay = history[0];
+  const currentYear = new Date().getFullYear();
 
   return (
     <>
-      <PageHeading title="Payroll" description="View compensation, deductions, and payslips." action={<button className="secondary-button" onClick={() => downloadPayslip("Tax statement 2026", "₹12.6L", "—", "—")}><Download size={17} /> Tax statement</button>} />
+      <PageHeading title="Payroll" description="View compensation, deductions, and payslips." action={<button className="secondary-button" onClick={() => downloadText(`tax-statement-${currentYear}.txt`, `Tax statement ${currentYear}\nAnnual CTC: ${formatInr(details.annualCtc)}\nMonthly gross: ${formatInr(details.monthlyGross)}\nMonthly deductions: ${formatInr(details.totalDeductions)}\nTax regime: ${details.taxRegime}`)}><Download size={17} /> Tax statement</button>} />
       <Panel className="payroll-hero">
-        <div><span>Next payday</span><h2>August 31, 2026</h2><p>Payroll is being processed</p></div>
-        <div className="payroll-net"><span>Last net pay</span><strong>₹88,080</strong><small>July 2026</small></div>
+        <div><span>Next payday</span><h2>{formatDate(details.nextPayday)}</h2><p>{latestPay?.status ?? "—"}</p></div>
+        <div className="payroll-net"><span>Last net pay</span><strong>{latestPay ? formatInr(latestPay.net) : "—"}</strong><small>{latestPay?.period ?? "—"}</small></div>
       </Panel>
-      <div className="metric-grid three"><Metric label="Annual CTC" value="₹12.6L" detail="Effective Apr 2026" icon={<WalletCards size={18} />} /><Metric label="Monthly gross" value="₹96,500" detail="Before deductions" icon={<Banknote size={18} />} /><Metric label="Total deductions" value="₹8,420" detail="Tax and benefits" icon={<ShieldCheck size={18} />} /></div>
+      <div className="metric-grid three"><Metric label="Annual CTC" value={formatInr(details.annualCtc)} detail={details.taxRegime} icon={<WalletCards size={18} />} /><Metric label="Monthly gross" value={formatInr(details.monthlyGross)} detail={`Account ending ${details.bankAccountLast4}`} icon={<Banknote size={18} />} /><Metric label="Total deductions" value={formatInr(details.totalDeductions)} detail={details.currency} icon={<ShieldCheck size={18} />} /></div>
       <Panel title="Payslip history">
         <DataTable headers={["Pay period", "Gross pay", "Deductions", "Net pay", "Status", ""]}>
-          {payrollHistory.map((item) => (
-            <tr key={item.month}>
-              <td><strong>{item.month}</strong></td>
-              <td>{item.gross}</td>
-              <td>{item.deductions}</td>
-              <td><strong>{item.net}</strong></td>
+          {history.map((item) => (
+            <tr key={item.id}>
+              <td><strong>{item.period}</strong></td>
+              <td>{formatInr(item.gross)}</td>
+              <td>{formatInr(item.deductions)}</td>
+              <td><strong>{formatInr(item.net)}</strong></td>
               <td><StatusBadge status={item.status} /></td>
-              <td><button className="icon-button" aria-label={`Download ${item.month} payslip`} onClick={() => downloadPayslip(item.month, item.gross, item.deductions, item.net)}><Download size={17} /></button></td>
+              <td><button className="icon-button" aria-label={`Download ${item.period} payslip`} onClick={() => downloadPayslip(item.period, item.gross, item.deductions, item.net)}><Download size={17} /></button></td>
             </tr>
           ))}
         </DataTable>
@@ -246,24 +269,33 @@ export function EmployeePayroll() {
 }
 
 export function EmployeeSettings() {
-  const { notifications, toggleNotification, notify } = useWorkspaceSession();
+  const { employeeDocument, loading, notifications, toggleNotification, changePassword, toggleTwoFactor } = useWorkspaceSession();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [twoFactorOpen, setTwoFactorOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [error, setError] = useState("");
 
-  const submitPassword = () => {
+  const submitPassword = async () => {
     if (current.length < 4 || next.length < 8) {
       setError("Enter your current password and a new password with at least 8 characters.");
       return;
     }
-    setError("");
-    setPasswordOpen(false);
-    setCurrent("");
-    setNext("");
-    notify("Password changes require account services and were not saved.");
+    try {
+      await changePassword(current, next);
+      setError("");
+      setPasswordOpen(false);
+      setCurrent("");
+      setNext("");
+    } catch (passwordError) {
+      setError(passwordError instanceof Error ? passwordError.message : "Could not update the password.");
+    }
   };
+
+  if (loading) return <main className="app-loading">Loading settings…</main>;
+  if (!employeeDocument) return <EmptyState title="Settings unavailable" description="Employee settings could not be loaded." icon={<ShieldCheck size={24} />} />;
+
+  const security = employeeDocument.settings.security;
 
   return (
     <>
@@ -275,14 +307,14 @@ export function EmployeeSettings() {
           ))}
         </Panel>
         <Panel title="Security" subtitle="Keep your workspace secure">
-          <div className="security-row"><div><strong>Password</strong><p>Last updated 3 months ago</p></div><button className="secondary-button" onClick={() => setPasswordOpen(true)}>Change password</button></div>
-          <div className="security-row"><div><strong>Two-step verification</strong><p>Add another layer of account protection</p></div><button className="secondary-button" onClick={() => setTwoFactorOpen(true)}>Set up</button></div>
+          <div className="security-row"><div><strong>Password</strong><p>Last updated {formatDate(security.passwordUpdatedAt)}</p></div><button className="secondary-button" onClick={() => setPasswordOpen(true)}>Change password</button></div>
+          <div className="security-row"><div><strong>Two-step verification</strong><p>{security.twoFactorEnabled ? "Enabled" : "Not enabled"} · {security.activeSessions} active {security.activeSessions === 1 ? "session" : "sessions"}</p></div><button className="secondary-button" onClick={() => setTwoFactorOpen(true)}>{security.twoFactorEnabled ? "Manage" : "Set up"}</button></div>
         </Panel>
       </div>
       <Modal
         open={passwordOpen}
         title="Change password"
-        description="Password updates are not persisted in this workspace preview."
+        description="Your new password is saved directly to your employee JSON file."
         onClose={() => setPasswordOpen(false)}
         footer={
           <>
@@ -304,11 +336,18 @@ export function EmployeeSettings() {
       <Modal
         open={twoFactorOpen}
         title="Two-step verification"
-        description="Account security setup is not connected in this preview."
+        description="This demo stores the setting in your employee JSON file."
         onClose={() => setTwoFactorOpen(false)}
-        footer={<button type="button" className="secondary-button" onClick={() => setTwoFactorOpen(false)}>Close</button>}
+        footer={
+          <>
+            <button type="button" className="secondary-button" onClick={() => setTwoFactorOpen(false)}>Cancel</button>
+            <button type="button" className="primary-button" onClick={() => { toggleTwoFactor(); setTwoFactorOpen(false); }}>
+              {security.twoFactorEnabled ? "Disable" : "Enable"}
+            </button>
+          </>
+        }
       >
-        <p className="modal-copy">Use your organization account settings when this workspace is connected to authentication services.</p>
+        <p className="modal-copy">Two-step verification is currently {security.twoFactorEnabled ? "enabled" : "disabled"} for this demo account.</p>
       </Modal>
     </>
   );
@@ -316,6 +355,23 @@ export function EmployeeSettings() {
 
 function Detail({ label, value }: { label: string; value: string }) {
   return <div><span>{label}</span><strong>{value}</strong></div>;
+}
+
+const inrFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+function formatInr(value: number) {
+  return inrFormatter.format(value);
+}
+
+function formatDate(value: string) {
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
 function SettingToggle({ title, detail, checked, onToggle }: { title: string; detail: string; checked: boolean; onToggle: () => void }) {

@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Banknote, CalendarDays, Clock3, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { employeeActivity, employeeIdentity, weekAttendance } from "../../data/mockData";
 import { useWorkspaceSession } from "../../context/WorkspaceSessionContext";
-
-const leaveBalances = [
-  { label: "Paid Leave", remaining: 12, total: 20, tone: "paid" },
-  { label: "Sick Leave", remaining: 6, total: 8, tone: "sick" },
-  { label: "Unpaid Leave", remaining: 0, total: 0, tone: "unpaid" },
-];
+import type { ActivityItem, AttendanceRecord, LeaveBalance } from "../../types/dayflow";
 
 function greetingForHour(hour: number) {
   if (hour < 12) return "Good morning";
@@ -34,10 +28,13 @@ function activityPath(title: string) {
 export function EmployeeDashboard() {
   const navigate = useNavigate();
   const session = useWorkspaceSession();
+  const document = session.employeeDocument;
   const now = new Date();
-  const firstName = employeeIdentity.name.split(" ")[0];
+  const firstName = document?.profile.name.split(" ")[0];
   const todayLabel = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  const todayDate = String(now.getDate());
+
+  if (session.loading) return <main className="app-loading">Loading your dashboard…</main>;
+  if (!document) return <main className="app-loading">Employee data is unavailable.</main>;
 
   return (
     <div className="employee-home">
@@ -50,7 +47,7 @@ export function EmployeeDashboard() {
           <span className={`live-dot ${session.checkedIn && !session.checkedOut ? "on" : ""}`} />
           <div>
             <strong>{session.checkedOut ? "Checked out" : session.checkedIn ? "At work" : "Not checked in"}</strong>
-            <small>{employeeIdentity.id}</small>
+            <small>{document.profile.employment.employeeId}</small>
           </div>
         </div>
       </header>
@@ -66,15 +63,15 @@ export function EmployeeDashboard() {
         </div>
       </div>
 
-      <LeaveBalanceCard onRequest={() => navigate("/employee/leave")} />
-      <WeekTimeline todayDate={todayDate} />
-      <ActivityTimeline onSelect={(title) => navigate(activityPath(title))} />
+      <LeaveBalanceCard balances={document.dashboard.leaveBalances} onRequest={() => navigate("/employee/leave")} />
+      <WeekTimeline week={document.dashboard.week} />
+      <ActivityTimeline activity={document.dashboard.activity} onSelect={(title) => navigate(activityPath(title))} />
     </div>
   );
 }
 
 function TodayWorkCard() {
-  const { checkedIn, checkedOut, checkIn, checkOut, checkInTime, checkOutTime, checkInAt, checkOutAt } = useWorkspaceSession();
+  const { checkedIn, checkedOut, checkIn, checkOut, checkInTime, checkOutTime, checkInAt, checkOutAt, employeeDocument } = useWorkspaceSession();
   const [hours, setHours] = useState(() => formatHours(checkInAt, checkOutAt));
   const todayLabel = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
@@ -85,8 +82,9 @@ function TodayWorkCard() {
     return () => window.clearInterval(timer);
   }, [checkedIn, checkedOut, checkInAt, checkOutAt]);
 
-  const headline = !checkedIn ? "09:--" : (checkedOut ? checkOutTime : checkInTime);
+  const headline = !checkedIn ? "—" : (checkedOut ? checkOutTime : checkInTime);
   const caption = !checkedIn ? "Ready to start your day" : checkedOut ? "Checked out" : "Checked in";
+  const today = employeeDocument?.attendance.today;
 
   return (
     <section className="today-work">
@@ -109,7 +107,7 @@ function TodayWorkCard() {
       <div className="today-work-stats">
         <div><span>Check-in</span><strong>{checkInTime ?? "—"}</strong></div>
         <div><span>Check-out</span><strong>{checkOutTime ?? "—"}</strong></div>
-        <div><span>Hours today</span><strong>{hours}</strong></div>
+        <div><span>Hours today</span><strong>{checkedIn && !checkedOut ? hours : (today?.hours ?? "—")}</strong></div>
       </div>
 
       {!checkedIn ? (
@@ -129,7 +127,7 @@ function TodayWorkCard() {
   );
 }
 
-function LeaveBalanceCard({ onRequest }: { onRequest: () => void }) {
+function LeaveBalanceCard({ balances, onRequest }: { balances: LeaveBalance[]; onRequest: () => void }) {
   return (
     <section className="leave-card">
       <div className="panel-header">
@@ -137,12 +135,12 @@ function LeaveBalanceCard({ onRequest }: { onRequest: () => void }) {
         <button type="button" className="text-button" onClick={onRequest}>Request leave →</button>
       </div>
       <div className="leave-visual-list">
-        {leaveBalances.map((item) => {
+        {balances.map((item) => {
           const percent = item.total ? Math.round((item.remaining / item.total) * 100) : 0;
           return (
-            <button type="button" className="leave-visual-row" key={item.label} onClick={onRequest}>
+            <button type="button" className="leave-visual-row" key={item.type} onClick={onRequest}>
               <div>
-                <strong>{item.label}</strong>
+                <strong>{item.type}</strong>
                 <p>{item.remaining} days remaining</p>
               </div>
               <div className={`leave-bar ${item.tone}`}><span style={{ width: `${percent}%` }} /></div>
@@ -154,23 +152,29 @@ function LeaveBalanceCard({ onRequest }: { onRequest: () => void }) {
   );
 }
 
-function WeekTimeline({ todayDate }: { todayDate: string }) {
+function WeekTimeline({ week }: { week: AttendanceRecord[] }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = week.map((item) => new Date(`${item.date}T00:00:00`)).filter((date) => !Number.isNaN(date.getTime()));
+  const range = dates.length
+    ? `${dates.at(-1)?.toLocaleDateString("en-US", { month: "long", day: "numeric" })}–${dates[0].toLocaleDateString("en-US", { day: "numeric" })}`
+    : "";
+
   return (
     <section className="week-card">
       <div className="panel-header">
         <div>
           <h2>This week</h2>
-          <p>August 18–22</p>
+          {range && <p>{range}</p>}
         </div>
       </div>
       <div className="week-timeline">
-        {weekAttendance.map((item) => {
-          const isToday = item.date === todayDate;
+        {week.map((item) => {
+          const isToday = item.date === today;
           const tone = item.status.toLowerCase().replace("-", "");
           return (
-            <div key={item.day} className={`week-col${isToday ? " is-today" : ""}`}>
+            <div key={item.id} className={`week-col${isToday ? " is-today" : ""}`}>
               <span>{item.day}</span>
-              <strong>{item.date}</strong>
+              <strong>{new Date(`${item.date}T00:00:00`).getDate()}</strong>
               <i className={`day-status ${tone}`} />
               <em>{isToday ? "Today" : item.status}</em>
               <small>{item.hours}</small>
@@ -182,18 +186,18 @@ function WeekTimeline({ todayDate }: { todayDate: string }) {
   );
 }
 
-function ActivityTimeline({ onSelect }: { onSelect: (title: string) => void }) {
+function ActivityTimeline({ activity, onSelect }: { activity: ActivityItem[]; onSelect: (title: string) => void }) {
   return (
     <section className="activity-card">
       <div className="panel-header">
         <h2>Recent activity</h2>
       </div>
       <div className="activity-timeline">
-        {employeeActivity.map((item) => (
-          <button type="button" className="timeline-item" key={item.title} onClick={() => onSelect(item.title)}>
+        {activity.map((item) => (
+          <button type="button" className="timeline-item" key={item.id} onClick={() => onSelect(item.title)}>
             <span className="timeline-dot" />
             <div>
-              <strong>{item.title.replace(" at 09:14 AM", "")}</strong>
+              <strong>{item.title}</strong>
               <p>{item.detail}</p>
             </div>
             <ArrowUpRight size={15} />

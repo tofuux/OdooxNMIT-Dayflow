@@ -12,8 +12,10 @@ import { useNavigate } from "react-router-dom";
 import { PageHeading } from "../../components/dashboard/DashboardUI";
 import { Modal } from "../../components/ui/Modal";
 import { useWorkspaceSession } from "../../context/WorkspaceSessionContext";
+import type { PublicHrDocument } from "../../types/dayflow";
 
 type SettingsSection = "organization" | "preferences" | "access" | "payroll";
+type AccessGroup = PublicHrDocument["accessGroups"][number];
 
 const navGroups: Array<{
   label: string;
@@ -37,6 +39,8 @@ const navGroups: Array<{
 
 export function AdminSettings() {
   const [section, setSection] = useState<SettingsSection>("organization");
+  const { hrDocument } = useWorkspaceSession();
+  const organizationName = hrDocument?.organization.name ?? "";
 
   return (
     <div className="admin-settings">
@@ -45,9 +49,9 @@ export function AdminSettings() {
         description="Manage your organization, workspace preferences, and administrative access."
         action={
           <div className="workspace-chip">
-            <span className="workspace-chip-mark">D</span>
+            <span className="workspace-chip-mark">{organizationName.charAt(0).toUpperCase()}</span>
             <div>
-              <strong>Dayflow Technologies</strong>
+              <strong>{organizationName}</strong>
               <span>Workspace settings</span>
             </div>
           </div>
@@ -87,7 +91,7 @@ export function AdminSettings() {
 }
 
 function OrganizationSettings() {
-  const { organization, updateOrganization } = useWorkspaceSession();
+  const { organization, updateOrganization, employees } = useWorkspaceSession();
   const [editing, setEditing] = useState<"org" | "url" | "timezone" | "workWeek" | null>(null);
   const [draft, setDraft] = useState(organization);
   const [error, setError] = useState("");
@@ -114,11 +118,11 @@ function OrganizationSettings() {
   return (
     <section>
       <div className="org-identity">
-        <div className="org-identity-mark">D</div>
+        <div className="org-identity-mark">{organization.name.charAt(0).toUpperCase()}</div>
         <div className="org-identity-copy">
           <h2>{organization.name}</h2>
           <p>
-            <span>248 employees</span>
+            <span>{employees.length} employees</span>
             <i />
             <span>{organization.country}</span>
           </p>
@@ -135,7 +139,7 @@ function OrganizationSettings() {
       <Modal
         open={Boolean(editing)}
         title={editing === "org" ? "Edit organization" : "Edit workspace detail"}
-        description="Changes stay in this workspace session and are not saved to a database."
+        description="Changes are saved directly to the HR JSON file."
         onClose={() => setEditing(null)}
         footer={
           <>
@@ -154,21 +158,13 @@ function OrganizationSettings() {
         {editing === "timezone" && (
           <label className="field">
             <span>Timezone</span>
-            <select value={draft.timezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })}>
-              <option>Asia/Kolkata (IST)</option>
-              <option>UTC</option>
-              <option>America/New_York (EST)</option>
-            </select>
+            <input value={draft.timezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })} />
           </label>
         )}
         {editing === "workWeek" && (
           <label className="field">
             <span>Work week</span>
-            <select value={draft.workWeek} onChange={(event) => setDraft({ ...draft, workWeek: event.target.value })}>
-              <option>Monday–Friday</option>
-              <option>Sunday–Thursday</option>
-              <option>Monday–Saturday</option>
-            </select>
+            <input value={draft.workWeek} onChange={(event) => setDraft({ ...draft, workWeek: event.target.value })} />
           </label>
         )}
         {error && <small className="field-error">{error}</small>}
@@ -178,7 +174,8 @@ function OrganizationSettings() {
 }
 
 function PreferencesSettings() {
-  const { organization } = useWorkspaceSession();
+  const { organization, hrDocument } = useWorkspaceSession();
+  const workspace = hrDocument?.settings.workspace;
   return (
     <section>
       <SettingsIntro
@@ -189,13 +186,18 @@ function PreferencesSettings() {
         <SettingRow label="Default timezone" description="Shown on attendance and payroll records" value={organization.timezone} />
         <SettingRow label="Work week" description="Used for leave and coverage planning" value={organization.workWeek} />
         <SettingRow label="Country" description="Employment and payroll region" value={organization.country} />
+        <SettingRow label="Locale" description="Formatting locale for this workspace" value={workspace?.locale ?? ""} />
+        <SettingRow label="Date format" description="Default date display format" value={workspace?.dateFormat ?? ""} />
+        <SettingRow label="Fiscal year starts" description="Beginning of the reporting year" value={workspace?.fiscalYearStartsIn ?? ""} />
       </SettingsGroup>
     </section>
   );
 }
 
 function AccessSettings() {
-  const [group, setGroup] = useState<string | null>(null);
+  const { hrDocument } = useWorkspaceSession();
+  const [group, setGroup] = useState<AccessGroup | null>(null);
+  const groups = hrDocument?.accessGroups ?? [];
   return (
     <section>
       <SettingsIntro
@@ -203,17 +205,30 @@ function AccessSettings() {
         description="Control who can manage sensitive areas of your workspace."
       />
       <div className="settings-list">
-        <AccessRow icon={<ShieldCheck size={16} />} title="HR Administrators" detail="4 members · Full workspace access" action="Manage" onAction={() => setGroup("HR Administrators")} />
-        <AccessRow icon={<Banknote size={16} />} title="Payroll Managers" detail="2 members · Can manage payroll" action="Manage" onAction={() => setGroup("Payroll Managers")} />
+        {groups.map((accessGroup, index) => (
+          <AccessRow
+            key={accessGroup.id}
+            icon={index === 0 ? <ShieldCheck size={16} /> : <Banknote size={16} />}
+            title={accessGroup.name}
+            detail={`${accessGroup.members.length} members · ${accessGroup.description}`}
+            action="Manage"
+            onAction={() => setGroup(accessGroup)}
+          />
+        ))}
       </div>
-      <MembersModal title={group} onClose={() => setGroup(null)} />
+      <MembersModal group={group} onClose={() => setGroup(null)} />
     </section>
   );
 }
 
 function PayrollAccessSettings() {
   const navigate = useNavigate();
-  const [group, setGroup] = useState<string | null>(null);
+  const { hrDocument, employees } = useWorkspaceSession();
+  const [group, setGroup] = useState<AccessGroup | null>(null);
+  const payroll = hrDocument?.payroll.current;
+  const payrollGroups = (hrDocument?.accessGroups ?? []).filter((accessGroup) =>
+    `${accessGroup.name} ${accessGroup.description} ${accessGroup.permissions.join(" ")}`.toLowerCase().includes("payroll"),
+  );
   return (
     <section>
       <SettingsIntro
@@ -221,28 +236,34 @@ function PayrollAccessSettings() {
         description="Decide who can prepare, review, and run organization-wide payroll."
       />
       <div className="settings-list">
-        <AccessRow icon={<UsersRound size={16} />} title="Payroll Managers" detail="2 members · Can process payroll for 248 employees" action="Manage" onAction={() => setGroup("Payroll Managers")} />
-        <AccessRow icon={<Banknote size={16} />} title="August payroll" detail="Review in progress · Scheduled for Aug 31" action="View payroll" onAction={() => navigate("/admin/payroll")} />
+        {payrollGroups.map((accessGroup) => (
+          <AccessRow
+            key={accessGroup.id}
+            icon={<UsersRound size={16} />}
+            title={accessGroup.name}
+            detail={`${accessGroup.members.length} members · ${accessGroup.description} · ${employees.length} employees`}
+            action="Manage"
+            onAction={() => setGroup(accessGroup)}
+          />
+        ))}
+        {payroll && <AccessRow icon={<Banknote size={16} />} title={`${payroll.period} payroll`} detail={`${payroll.status} · Scheduled for ${payroll.scheduledFor}`} action="View payroll" onAction={() => navigate("/admin/payroll")} />}
       </div>
-      <MembersModal title={group} onClose={() => setGroup(null)} />
+      <MembersModal group={group} onClose={() => setGroup(null)} />
     </section>
   );
 }
 
-function MembersModal({ title, onClose }: { title: string | null; onClose: () => void }) {
-  const members = title === "Payroll Managers"
-    ? ["Aisha Khan", "Dev Malhotra"]
-    : ["Aisha Khan", "Noor Siddiqui", "Meera Iyer", "Zoya Rahman"];
+function MembersModal({ group, onClose }: { group: AccessGroup | null; onClose: () => void }) {
   return (
     <Modal
-      open={Boolean(title)}
-      title={title ?? "Members"}
-      description="Membership is shown from current workspace data and is not edited in the database."
+      open={Boolean(group)}
+      title={group?.name ?? "Members"}
+      description="Membership is loaded from the HR JSON file."
       onClose={onClose}
       footer={<button type="button" className="secondary-button" onClick={onClose}>Close</button>}
     >
       <div className="detail-list">
-        {members.map((name) => <p key={name}><span>Member</span><strong>{name}</strong></p>)}
+        {(group?.members ?? []).map((member) => <p key={member.userId}><span>Member</span><strong>{member.name}</strong></p>)}
       </div>
     </Modal>
   );

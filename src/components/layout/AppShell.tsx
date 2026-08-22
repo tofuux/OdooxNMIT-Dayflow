@@ -19,10 +19,13 @@ import {
 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { DayflowLogo } from "../brand/DayflowLogo";
-import { adminIdentity, employeeIdentity } from "../../data/mockData";
 import { useDemoAuth, type DemoRole } from "../../context/DemoAuthContext";
 import { useWorkspaceSession } from "../../context/WorkspaceSessionContext";
 import { useDismiss } from "../../hooks/useDismiss";
+
+function initialsFor(name: string) {
+  return name.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+}
 
 const employeeNav = [
   { label: "Dashboard", path: "/employee/dashboard", icon: LayoutDashboard },
@@ -51,9 +54,12 @@ function Sidebar({
   close?: () => void;
 }) {
   const navigate = useNavigate();
-  const { logout } = useDemoAuth();
+  const { logout, user } = useDemoAuth();
   const nav = role === "employee" ? employeeNav : adminNav;
-  const identity = role === "employee" ? employeeIdentity : adminIdentity;
+  const identity = {
+    name: user?.name ?? "Dayflow User",
+    initials: initialsFor(user?.name ?? "Dayflow User"),
+  };
 
   const signOut = () => {
     logout();
@@ -103,9 +109,12 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useDemoAuth();
-  const { periodLabel, shiftPeriod, toast } = useWorkspaceSession();
-  const identity = role === "employee" ? employeeIdentity : adminIdentity;
+  const { logout, user } = useDemoAuth();
+  const { periodLabel, shiftPeriod, toast, currentEmployee } = useWorkspaceSession();
+  const identity = {
+    name: user?.name ?? "Dayflow User",
+    initials: initialsFor(user?.name ?? "Dayflow User"),
+  };
   const periodRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const [periodOpen, setPeriodOpen] = useState(false);
@@ -127,7 +136,7 @@ export function AppShell({
             <Menu size={22} />
           </button>
           <div className="header-context">
-            <span>{role === "employee" ? employeeIdentity.id : "People Operations"}</span>
+            <span>{role === "employee" ? currentEmployee?.id ?? "Employee" : "People Operations"}</span>
           </div>
           <div className="header-actions">
             <div className="header-popover" ref={periodRef}>
