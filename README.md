@@ -47,12 +47,6 @@ npm run dev
 
 `npm run dev` starts both the Vite website and the local JSON API. Open the Vite URL shown in the terminal.
 
-## Demo accounts
-
-- Employee: `rahil.masood@dayflow.com` / `demo123`
-- Employee: `meera.iyer@dayflow.com` / `demo123`
-- HR: `aisha.khan@dayflow.com` / `admin123`
-
 ## Local data
 
 - Employee account files: `data/employees/*.json`
