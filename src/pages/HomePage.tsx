@@ -162,7 +162,7 @@ export function HomePage() {
             Work flows better<br />when people do too.
           </motion.h1>
           <motion.p custom={1} initial="hidden" animate="visible" variants={fadeUp} className="max-w-[560px] text-[clamp(0.9rem,2.5vw,1.1rem)] leading-[1.65] opacity-80">
-            Dayflow brings attendance, leave, payroll, and workforce insights into one intelligent workspace — helping people stay aligned and HR make better decisions.
+            Dayflow brings attendance, leave, payroll, and workforce insights into one intelligent workspace, helping people stay aligned and HR make better decisions.
           </motion.p>
         </div>
       </section>
