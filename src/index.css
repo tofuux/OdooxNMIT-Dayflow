@@ -77,9 +77,24 @@ a { color: inherit; text-decoration: none; }
 .desktop-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 220px; background: #fff; border-right: 1px solid var(--color-border); }
 .sidebar-inner { height: 100%; display: flex; flex-direction: column; padding: 18px 12px 12px; }
 .sidebar-logo { padding: 2px 8px 18px; }
-.sidebar-logo a { gap: 10px; }
-.sidebar-logo svg { width: 26px; height: 26px; }
-.sidebar-logo span { font-size: 1.05rem; letter-spacing: -.02em; }
+.dayflow-brand { display: inline-flex; align-items: center; line-height: 0; }
+.dayflow-brand-image {
+  display: block;
+  width: auto;
+  height: 34px;
+  max-width: 180px;
+  object-fit: contain;
+  object-position: left center;
+}
+.dayflow-brand.is-compact .dayflow-brand-image,
+.sidebar-logo .dayflow-brand-image {
+  width: 32px;
+  height: 32px;
+  max-width: 32px;
+  object-position: center;
+}
+.login-story-content .dayflow-brand-image,
+.login-mobile-logo .dayflow-brand-image { height: 40px; max-width: 200px; }
 .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
 .sidebar-label { padding: 0 10px 6px; color: #B0B5BA; font-size: 9px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .sidebar-link { position: relative; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 10px 8px 12px; border-radius: 8px; color: var(--color-muted); font-size: 13px; font-weight: 500; line-height: 1; transition: background .15s ease, color .15s ease; }
@@ -593,6 +608,100 @@ div.setting-line:hover { background: transparent; }
 .session-note { display: block; margin-top: 8px; color: #9CA3AF; font-size: 12px; }
 .person-link { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .app-toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: min(360px, calc(100vw - 32px)); padding: 12px 14px; background: #1F2933; color: #fff; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 30px rgba(31, 41, 51, .18); }
+
+.landing-page > header .dayflow-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+.landing-page > header .dayflow-brand-mark {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  object-fit: contain;
+  object-position: center;
+}
+.landing-page > header .dayflow-brand-wordmark {
+  display: block;
+  margin: 0;
+  color: #1F2933;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+
+.landing-nav { position: relative; }
+.landing-nav-item { position: relative; }
+.landing-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  opacity: 1;
+  transition: opacity .2s ease;
+}
+.landing-nav-link:hover,
+.landing-nav-link.is-open { opacity: .6; }
+.landing-nav-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  padding-top: 12px;
+}
+.landing-nav-item:last-child .landing-nav-dropdown { left: auto; right: 0; }
+.landing-nav-panel {
+  min-width: 248px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid rgba(31, 41, 51, .08);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(31, 41, 51, .08);
+}
+.landing-nav-panel-features { min-width: 272px; }
+.landing-nav-panel-steps { min-width: 260px; padding: 14px 16px; }
+.landing-nav-feature {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #4B5563;
+}
+.landing-nav-feature:hover { background: #FAFAF9; }
+.landing-nav-feature strong {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #374151;
+}
+.landing-nav-feature span {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6B7280;
+}
+.landing-nav-panel-steps ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.landing-nav-panel-steps li { display: flex; align-items: flex-start; gap: 12px; }
+.landing-nav-panel-steps span {
+  flex: 0 0 18px;
+  margin-top: 1px;
+  color: #9CA3AF;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.landing-nav-panel-steps p {
+  margin: 0;
+  color: #4B5563;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

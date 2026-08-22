@@ -69,7 +69,7 @@ function Sidebar({
 
   return (
     <div className="sidebar-inner">
-      <div className="sidebar-logo"><DayflowLogo /></div>
+      <div className="sidebar-logo"><DayflowLogo compact /></div>
       <nav className="sidebar-nav" aria-label={`${role === "employee" ? "Employee" : "Admin"} navigation`}>
         <span className="sidebar-label">Workspace</span>
         {nav.map(({ label, path, icon: Icon }) => (
