@@ -3,17 +3,27 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { DayflowLogo } from "../components/brand/DayflowLogo";
+import { Modal } from "../components/ui/Modal";
 import { useDemoAuth, type DemoRole } from "../context/DemoAuthContext";
 
 export function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<Exclude<DemoRole, null>>("employee");
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [help, setHelp] = useState<"forgot" | "signup" | null>(null);
   const navigate = useNavigate();
   const { selectRole } = useDemoAuth();
   const isEmployee = selectedRole === "employee";
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    if (!email.includes("@")) nextErrors.email = "Enter a valid work email.";
+    if (password.length < 4) nextErrors.password = "Enter your password.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
     // Temporary demo authentication. Replace with real auth later.
     selectRole(selectedRole);
     navigate(isEmployee ? "/employee/dashboard" : "/admin/dashboard");
@@ -70,34 +80,45 @@ export function LoginPage() {
                   ? "Sign in to access your Dayflow workspace."
                   : "Sign in to manage your organization's people and operations."}
               </p>
-              <form onSubmit={submit}>
+              <form onSubmit={submit} noValidate>
                 <label>
                   <span>{isEmployee ? "Email" : "Work Email"}</span>
-                  <input type="email" placeholder="you@company.com" autoComplete="email" />
+                  <input className={errors.email ? "is-invalid" : ""} type="email" placeholder="you@company.com" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                  {errors.email && <small className="field-error">{errors.email}</small>}
                 </label>
                 <label>
                   <span>Password</span>
                   <div className="password-field">
-                    <input type={showPassword ? "text" : "password"} placeholder="Enter your password" autoComplete="current-password" />
+                    <input className={errors.password ? "is-invalid" : ""} type={showPassword ? "text" : "password"} placeholder="Enter your password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
                     <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>
                       {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
                   </div>
+                  {errors.password && <small className="field-error">{errors.password}</small>}
                 </label>
                 <div className="form-meta">
                   {!isEmployee && <span>Authorized HR and administrative access only.</span>}
-                  <button type="button">Forgot password?</button>
+                  <button type="button" onClick={() => setHelp("forgot")}>Forgot password?</button>
                 </div>
                 <motion.button className="primary-button login-submit" type="submit" whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                   {isEmployee ? "Sign In" : "Sign In as HR"} <ArrowRight size={18} />
                 </motion.button>
               </form>
-              {isEmployee && <p className="signup-copy">Don't have an account? <button type="button">Sign up</button></p>}
+              {isEmployee && <p className="signup-copy">Don't have an account? <button type="button" onClick={() => setHelp("signup")}>Sign up</button></p>}
             </motion.div>
           </AnimatePresence>
         </motion.div>
         <p className="login-footer">© 2026 Dayflow. Built for better workdays.</p>
       </section>
+      <Modal
+        open={Boolean(help)}
+        title={help === "signup" ? "Create an account" : "Reset password"}
+        description="This preview uses role-based workspace access. Account recovery is not connected."
+        onClose={() => setHelp(null)}
+        footer={<button type="button" className="secondary-button" onClick={() => setHelp(null)}>Back to sign in</button>}
+      >
+        <p className="modal-copy">Choose Employee Login or HR Login, then sign in to explore the workspace.</p>
+      </Modal>
     </main>
   );
 }

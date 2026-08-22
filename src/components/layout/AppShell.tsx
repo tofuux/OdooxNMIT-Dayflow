@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Banknote,
   CalendarCheck,
   CalendarDays,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   FileBarChart,
   LayoutDashboard,
@@ -19,6 +21,8 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { DayflowLogo } from "../brand/DayflowLogo";
 import { adminIdentity, employeeIdentity } from "../../data/mockData";
 import { useDemoAuth, type DemoRole } from "../../context/DemoAuthContext";
+import { useWorkspaceSession } from "../../context/WorkspaceSessionContext";
+import { useDismiss } from "../../hooks/useDismiss";
 
 const employeeNav = [
   { label: "Dashboard", path: "/employee/dashboard", icon: LayoutDashboard },
@@ -70,7 +74,7 @@ function Sidebar({
             onClick={close}
             className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}
           >
-            <Icon size={19} strokeWidth={1.8} />
+            <Icon size={18} strokeWidth={1.75} />
             <span>{label}</span>
           </NavLink>
         ))}
@@ -98,9 +102,21 @@ export function AppShell({
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useDemoAuth();
+  const { periodLabel, shiftPeriod, toast } = useWorkspaceSession();
   const identity = role === "employee" ? employeeIdentity : adminIdentity;
+  const periodRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  useDismiss(periodOpen, () => setPeriodOpen(false), periodRef);
+  useDismiss(accountOpen, () => setAccountOpen(false), accountRef);
 
   useEffect(() => setDrawerOpen(false), [location.pathname]);
+
+  const settingsPath = role === "employee" ? "/employee/settings" : "/admin/settings";
+  const profilePath = role === "employee" ? "/employee/profile" : "/admin/settings";
 
   return (
     <div className="app-shell">
@@ -114,12 +130,30 @@ export function AppShell({
             <span>{role === "employee" ? employeeIdentity.id : "People Operations"}</span>
           </div>
           <div className="header-actions">
-            <button className="header-period">
-              <CalendarDays size={17} />
-              <span>August 2026</span>
-              <ChevronDown size={15} />
-            </button>
-            <button className="header-avatar" aria-label={`${identity.name} account`}>{identity.initials}</button>
+            <div className="header-popover" ref={periodRef}>
+              <button type="button" className="header-period" onClick={() => setPeriodOpen((open) => !open)} aria-expanded={periodOpen}>
+                <CalendarDays size={15} />
+                <span>{periodLabel}</span>
+                <ChevronDown size={14} />
+              </button>
+              {periodOpen && (
+                <div className="header-menu period-menu">
+                  <button type="button" onClick={() => shiftPeriod(-1)}><ChevronLeft size={15} /> Previous</button>
+                  <p>{periodLabel}</p>
+                  <button type="button" onClick={() => shiftPeriod(1)}>Next <ChevronRight size={15} /></button>
+                </div>
+              )}
+            </div>
+            <div className="header-popover" ref={accountRef}>
+              <button type="button" className="header-avatar" aria-label={`${identity.name} account`} aria-expanded={accountOpen} onClick={() => setAccountOpen((open) => !open)}>{identity.initials}</button>
+              {accountOpen && (
+                <div className="header-menu account-menu">
+                  <button type="button" onClick={() => { setAccountOpen(false); navigate(profilePath); }}>{role === "employee" ? "My profile" : "Workspace settings"}</button>
+                  <button type="button" onClick={() => { setAccountOpen(false); navigate(settingsPath); }}>Settings</button>
+                  <button type="button" onClick={() => { logout(); navigate("/login"); }}>Log out</button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <motion.main
@@ -159,6 +193,7 @@ export function AppShell({
           </>
         )}
       </AnimatePresence>
+      {toast && <div className="app-toast" role="status">{toast.message}</div>}
     </div>
   );
 }

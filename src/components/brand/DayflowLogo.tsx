@@ -6,7 +6,7 @@ type DayflowLogoProps = {
 };
 
 export function DayflowLogo({ compact = false, light = false }: DayflowLogoProps) {
-  const color = light ? "#ffffff" : "#192837";
+  const color = light ? "#ffffff" : "#1F2933";
 
   return (
     <Link to="/" className="inline-flex items-center gap-3" aria-label="Dayflow home">

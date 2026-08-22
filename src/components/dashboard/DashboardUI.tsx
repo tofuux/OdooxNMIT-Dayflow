@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { ActionMenu, type ActionMenuItem } from "../ui/ActionMenu";
 
 export function PageHeading({
   title,
@@ -16,7 +17,7 @@ export function PageHeading({
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
-      {action}
+      {action ? <div className="page-heading-action">{action}</div> : null}
     </div>
   );
 }
@@ -65,7 +66,7 @@ export function Metric({
     <div className="metric">
       <div className="metric-top">
         <span>{label}</span>
-        {icon}
+        {icon ? <span className="metric-icon">{icon}</span> : null}
       </div>
       <strong>{value}</strong>
       {detail && <small>{detail}</small>}
@@ -78,18 +79,31 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`status status-${tone}`}>{status}</span>;
 }
 
-export function ActivityList({ items }: { items: Array<{ title: string; detail: string }> }) {
+export function ActivityList({
+  items,
+  onSelect,
+}: {
+  items: Array<{ title: string; detail: string }>;
+  onSelect?: (item: { title: string; detail: string }) => void;
+}) {
   return (
     <div className="activity-list">
       {items.map((item) => (
-        <div className="activity-item" key={`${item.title}-${item.detail}`}>
+        <button
+          type="button"
+          className="activity-item"
+          key={`${item.title}-${item.detail}`}
+          onClick={() => onSelect?.(item)}
+        >
           <span className="activity-dot" />
-          <div>
+          <div className="activity-copy">
             <strong>{item.title}</strong>
             <p>{item.detail}</p>
           </div>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </div>
+          <span className="activity-arrow" aria-hidden="true">
+            <ArrowUpRight size={15} />
+          </span>
+        </button>
       ))}
     </div>
   );
@@ -98,12 +112,14 @@ export function ActivityList({ items }: { items: Array<{ title: string; detail: 
 export function DataTable({
   headers,
   children,
+  className = "",
 }: {
   headers: string[];
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="table-wrap">
+    <div className={`table-wrap ${className}`.trim()}>
       <table>
         <thead>
           <tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr>
@@ -114,8 +130,8 @@ export function DataTable({
   );
 }
 
-export function TableMenu() {
-  return <button className="icon-button" aria-label="More actions"><MoreHorizontal size={18} /></button>;
+export function TableMenu({ items }: { items: ActionMenuItem[] }) {
+  return <ActionMenu items={items} />;
 }
 
 export function EmptyState({ title, description, icon }: { title: string; description: string; icon: ReactNode }) {

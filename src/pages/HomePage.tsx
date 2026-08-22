@@ -25,10 +25,10 @@ export function HomePage() {
       <header className="relative z-10 mx-auto flex w-full max-w-[1280px] items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <DayflowLogo />
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-          {navLinks.map((link) => <a key={link} href={`#${link.toLowerCase()}`} className="text-sm font-medium transition-opacity hover:opacity-60">{link}</a>)}
+          {navLinks.map((link) => <Link key={link} to="/login" className="text-sm font-medium transition-opacity hover:opacity-60">{link}</Link>)}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <a href="#start" className="rounded-full bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">Start For Free</a>
+          <Link to="/login" className="rounded-full bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">Start For Free</Link>
           <Link to="/login" className="rounded-full bg-[var(--color-login-bg)] px-5 py-2.5 text-sm font-semibold transition hover:brightness-95">Sign In</Link>
         </div>
         <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="rounded-full p-2 md:hidden">
@@ -47,9 +47,11 @@ export function HomePage() {
           <motion.p custom={1} initial="hidden" animate="visible" variants={fadeUp} className="max-w-[560px] text-[clamp(0.9rem,2.5vw,1.1rem)] leading-[1.65] opacity-80">
             Less admin, more momentum. Dayflow brings your people, attendance, leave, and payroll together in one thoughtful workspace.
           </motion.p>
-          <motion.a custom={2} initial="hidden" animate="visible" variants={fadeUp} href="#start" whileHover={{ scale: 1.04, filter: "brightness(1.1)" }} whileTap={{ scale: 0.96 }} className="mt-7 flex min-w-[210px] max-w-[260px] items-center justify-between gap-8 rounded-[50px] bg-[var(--color-accent)] px-6 py-[17px] font-semibold text-white shadow-[0_4px_24px_rgba(115,66,226,0.28)]">
-            <span>Start For Free</span><ArrowRightCircle size={20} />
-          </motion.a>
+          <motion.div custom={2} initial="hidden" animate="visible" variants={fadeUp}>
+            <Link to="/login" className="mt-7 flex min-w-[210px] max-w-[260px] items-center justify-between gap-8 rounded-[50px] bg-[var(--color-accent)] px-6 py-[17px] font-semibold text-white shadow-[0_4px_24px_rgba(115,66,226,0.28)]">
+              <span>Start For Free</span><ArrowRightCircle size={20} />
+            </Link>
+          </motion.div>
         </div>
       </section>
       <AnimatePresence>
@@ -61,11 +63,13 @@ export function HomePage() {
               <div className="my-5 h-px bg-[rgba(25,40,55,0.18)]" />
               <nav className="flex flex-col">
                 {navLinks.map((link, i) => (
-                  <motion.a key={link} href={`#${link.toLowerCase()}`} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.18 + i * 0.07, duration: 0.35 }} onClick={() => setMenuOpen(false)} className="border-b border-[rgba(25,40,55,0.12)] py-4 text-lg font-medium">{link}</motion.a>
+                  <motion.div key={link} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.18 + i * 0.07, duration: 0.35 }}>
+                    <Link to="/login" onClick={() => setMenuOpen(false)} className="block border-b border-[rgba(25,40,55,0.12)] py-4 text-lg font-medium">{link}</Link>
+                  </motion.div>
                 ))}
               </nav>
               <div className="mt-auto flex flex-col gap-3">
-                <a href="#start" onClick={() => setMenuOpen(false)} className="rounded-full bg-[var(--color-accent)] px-5 py-3 text-center font-semibold text-white">Start For Free</a>
+                <Link to="/login" onClick={() => setMenuOpen(false)} className="rounded-full bg-[var(--color-accent)] px-5 py-3 text-center font-semibold text-white">Start For Free</Link>
                 <Link to="/login" onClick={() => setMenuOpen(false)} className="rounded-full bg-[var(--color-login-bg)] px-5 py-3 text-center font-semibold">Sign In</Link>
               </div>
             </motion.aside>
